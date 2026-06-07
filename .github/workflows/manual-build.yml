@@ -1,0 +1,55 @@
+name: Manual EAS Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: 'npm'
+
+      - name: Setup Expo
+        uses: expo/expo-github-action@v8
+        with:
+          expo-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set branch-based build env
+        shell: bash
+        run: |
+          if [[ "${{ github.ref_name }}" == "main" ]]; then
+            echo "APP_VARIANT=production" >> "$GITHUB_ENV"
+            echo "EAS_PROFILE=production" >> "$GITHUB_ENV"
+          else
+            echo "APP_VARIANT=preview" >> "$GITHUB_ENV"
+            echo "EAS_PROFILE=preview" >> "$GITHUB_ENV"
+          fi
+
+      - name: Pull env based on APP_VARIANT
+        shell: bash
+        run: npm run pull-env
+
+      - name: Load .env.local into job env
+        shell: bash
+        run: grep -v '^#' .env.local >> "$GITHUB_ENV"
+
+      - name: 🚀 Trigger EAS Cloud Build
+        env:
+          APP_VARIANT: ${{ env.APP_VARIANT }}
+          EAS_PROFILE: ${{ env.EAS_PROFILE }}
+        run: |
+          eas build --platform all --profile "$EAS_PROFILE" --non-interactive --no-wait

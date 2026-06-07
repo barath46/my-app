@@ -1,0 +1,54 @@
+{
+  "cli": {
+    "appVersionSource": "remote",
+    "requireCommit": true,
+    "version": ">= 0.34.0"
+  },
+  "build": {
+    "simulator": {
+      "android": {
+        "buildType": "apk"
+      },
+      "ios": {
+        "simulator": true
+      },
+      "channel": "simulator"
+    },
+    "preview": {
+      "autoIncrement": true,
+      "distribution": "store",
+      "channel": "preview",
+      "environment": "preview",
+      "env": { "APP_VARIANT": "preview" },
+      "ios": { "credentialsSource": "remote" },
+      "android": { "credentialsSource": "remote" }
+    },
+    "production": {
+      "autoIncrement": true,
+      "distribution": "store",
+      "channel": "production",
+      "environment": "production",
+      "env": { "APP_VARIANT": "production" },
+      "ios": { "credentialsSource": "remote" },
+      "android": { "credentialsSource": "remote" }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "track": "internal"
+      },
+      "ios": {
+        "ascAppId": "YOUR_ASC_APP_ID",
+        "appleTeamId": "YOUR_APPLE_TEAM_ID"
+      }
+    },
+    "preview": {
+      "android": { "track": "internal" },
+      "ios": {
+        "ascAppId": "YOUR_PREVIEW_ASC_APP_ID",
+        "appleTeamId": "YOUR_APPLE_TEAM_ID"
+      }
+    }
+  }
+}

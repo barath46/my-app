@@ -1,0 +1,4 @@
+sh .husky/check-clean-worktree.sh
+
+npm run format-check
+npx expo lint
